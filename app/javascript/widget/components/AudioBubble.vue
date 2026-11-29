@@ -16,7 +16,8 @@ const RETRY_DELAY_MS = 1000;
 // elemento no celular (os controles nativos ficam na shadow DOM), por isso ele nao e exigido para tocar.
 // Quando um comeca, os outros param.
 const GESTURE_WINDOW_MS = 2000;
-const CHAIN_WINDOW_MS = 1500;
+// Curta de proposito: o disparo sozinho vem na hora, e uma pessoa que toca o proximo leva mais que isto.
+const CHAIN_WINDOW_MS = 250;
 const PLAY_EVENT = 'widget:audio-bubble-play';
 const ENDED_KEY = 'widgetAudioEndedAt';
 
