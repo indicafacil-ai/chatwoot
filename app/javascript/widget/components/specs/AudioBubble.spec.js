@@ -76,6 +76,18 @@ describe('AudioBubble', () => {
       segundo.unmount();
     });
 
+    it('deixa tocar o proximo meio segundo depois de outro terminar', async () => {
+      const primeiro = montar().wrapper;
+      const segundo = montar().wrapper;
+      const pauseSegundo = comPause(segundo);
+      await primeiro.find('audio').trigger('ended');
+      vi.advanceTimersByTime(500);
+      await segundo.find('audio').trigger('play');
+      expect(pauseSegundo).not.toHaveBeenCalled();
+      primeiro.unmount();
+      segundo.unmount();
+    });
+
     it('deixa tocar o proximo quando a pessoa toca nele depois de outro terminar', async () => {
       const primeiro = montar().wrapper;
       const segundo = montar().wrapper;
