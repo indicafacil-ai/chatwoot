@@ -5,8 +5,9 @@
     "A edicao paga tem 42 entradas e nao 40: ela tem a pasta indica_facil/, que esta edicao nao tem, e la ha dois achados a mais. Fora esses dois, as impressoes digitais sao as mesmas nas duas - o codigo e o mesmo.",
     "🔴 COMO MEDIR: rode o Brakeman contra a ARVORE INTEIRA. Medir so algumas pastas para economizar transferencia foi o que, na edicao paga, deixou dois achados de codigo proprio passarem na medicao local - eles sumiram do relatorio e sobraram para o CI achar.",
     "Nao acrescente entrada aqui sem escrever o motivo, e nao escreva motivo que voce nao verificou no codigo. A pergunta que pegou tres diagnosticos falsos neste projeto e: isso tambem aparece onde deu certo? E leia o arquivo INTEIRO antes de concluir: num destes achados, ler so um trecho fazia o portao de assinatura do Slack parecer quebrado quando nao esta.",
-    "PRAZO REVISAR-EM: 2026-12-26. O passo de prazo do CI falha sozinho quando essa data passar (no Pro ele vive no ci-lint.yml; no Free, no job Brakeman e bundle-audit). A data nasceu na nota do unico aviso real, o fim do suporte de seguranca do Rails 7.2; essa entrada saiu em 28/10/2026 porque o projeto ja esta no Rails 8.1.4 e o Brakeman a dava como obsoleta, e a data fica aqui como prazo de revisao de TODAS as notas desta lista. Nao estenda sem reler os motivos.",
-    "Revisado em 25/11/2026, na base 4.20.1: o Brakeman acusou UM aviso novo (o permit(:account_id) do work_preferences_params da base), que foi CORRIGIDO no codigo e nao ignorado (o account_id virou chave de busca, como no set_active_account); e deu como obsoleta a entrada do params.permit! da exportacao de contatos, que saiu daqui porque a base deixou de usa-lo. As demais notas foram relidas e seguem valendo."
+    "PRAZO REVISAR-EM: 2027-01-23. O passo de prazo do CI falha sozinho quando essa data passar (no Pro ele vive no ci-lint.yml; no Free, no job Brakeman e bundle-audit). A data nasceu na nota do unico aviso real, o fim do suporte de seguranca do Rails 7.2; essa entrada saiu em 28/10/2026 porque o projeto ja esta no Rails 8.1.4 e o Brakeman a dava como obsoleta, e a data fica aqui como prazo de revisao de TODAS as notas desta lista. Nao estenda sem reler os motivos.",
+    "Revisado em 25/11/2026, na base 4.20.1: o Brakeman acusou UM aviso novo (o permit(:account_id) do work_preferences_params da base), que foi CORRIGIDO no codigo e nao ignorado (o account_id virou chave de busca, como no set_active_account); e deu como obsoleta a entrada do params.permit! da exportacao de contatos, que saiu daqui porque a base deixou de usa-lo. As demais notas foram relidas e seguem valendo.",
+    "Revisado em 24/12/2026, na base 4.21.0: relidos os 12 arquivos desta lista que mudaram desde 25/11. As mudancas so acrescentam cercas (senha no portal, permissao de conversa na busca, dono do usuario na API de plataforma) e nenhum motivo caiu; a nota do agent_bots_controller foi corrigida, porque a base fechou a ressalva que ela trazia."
   ],
   "ignored_warnings": [
     {
@@ -115,7 +116,7 @@
       },
       "user_input": ":account_id",
       "confidence": "High",
-      "note": "FALSO POSITIVO quanto a mass assignment: receber account_id E o proposito da API de plataforma, que exige token de PlatformApp (nasce so no Super Admin). ATENCAO: o create e o unico verbo sem validate_platform_app_permissible, logo um token de plataforma pode criar bot numa conta que ele nao administra - anotado na issue: API de plataforma: o create de agent bot aceita account_id de conta que o aplicativo nao administra."
+      "note": "FALSO POSITIVO: receber account_id E o proposito da API de plataforma, que exige token de PlatformApp (nasce so no Super Admin). A ressalva antiga (o create nao conferia a conta) deixou de valer: desde a base 4.21.0 o before_action validate_account_permissible cobre create e update, e a conta que nao e do PlatformApp recebe 401. Conferido lendo o controller em 24/12/2026."
     },
     {
       "fingerprint": "1c53a094c0f421d273ca8ec211db548275d5fc36d320adbeaef54d162f39ab8d",

@@ -38,31 +38,29 @@
 # dado como "impossivel" porque o vite_ruby exigia rack-proxy ~> 0.6. O vite_ruby 3.10.6 aceita
 # >= 0.6.1, e subimos para o rack-proxy 1.0.3 (a versao do Chatwoot oficial 4.20.1). Medido: com a
 # lista vazia, o bundle-audit nao acusa nada. Aviso novo volta a entrar aqui, com motivo e prazo.
-ignore:
-  # 24/12/2026: jwt 2.10.3, `nbf` não numérico passa pela checagem "Not Before" (criticidade baixa).
-  # A correção só existe no jwt 3.3.1, e googleauth, signet, twilio-ruby e web-push exigem jwt < 3.
-  # O único lugar nosso que lê `nbf` (contact_identity/strategies/jwt_strategy.rb) confere antes que
-  # ele é número. Ao revisar: ver se essas quatro já aceitam o 3.x.
-  - GHSA-gp6v-qjfx-hrxc
+# ✅ 24/12/2026: a lista voltou a ficar VAZIA. A única entrada era o jwt 2.10.3 (GHSA-gp6v-qjfx-hrxc),
+# preso em 2.x por googleauth, signet, twilio-ruby e web-push. As quatro já aceitam o jwt 3.x, e
+# subimos para o 3.5.0. Medido: com a lista vazia, o bundle-audit não acusa nada.
+ignore: []
 
-  # ✅ AS DUAS ENTRADAS DO DEVISE SAÍRAM DAQUI EM 11/10/2026, e é assim que esta lista encolhe.
-  #
-  # Eram `GHSA-57hq-95w6-v4fc` (corrida ao confirmar troca de e-mail) e `CVE-2026-40295`
-  # (redirecionamento aberto no timeout de sessão), as duas do `devise 4.9.4`, as duas listadas como
-  # "impossível: três gems companheiras prendem o devise em 4.x".
-  #
-  # Não era verdade. O impedimento real era o **Rails 7.1**, e ele caiu em 07/10. Quem segurava
-  # depois disso era um PINO EXATO no nosso próprio `Gemfile`. Subimos para o `devise 5.0.4` — que
-  # é exatamente a versão que fecha as duas — mexendo em 4 gems, e dois remendos locais no
-  # `user.rb` foram APAGADOS porque a gem passou a fazer o que eles faziam.
-  #
-  # Fica como exemplo do que a revisão desta lista é para achar: **um motivo que já não é verdade.**
-  # Ele não envelheceu por descuido de quem o escreveu — estava certo quando foi escrito, e a
-  # condição mudou em outro arquivo.
+# ✅ AS DUAS ENTRADAS DO DEVISE SAÍRAM DAQUI EM 11/10/2026, e é assim que esta lista encolhe.
+#
+# Eram `GHSA-57hq-95w6-v4fc` (corrida ao confirmar troca de e-mail) e `CVE-2026-40295`
+# (redirecionamento aberto no timeout de sessão), as duas do `devise 4.9.4`, as duas listadas como
+# "impossível: três gems companheiras prendem o devise em 4.x".
+#
+# Não era verdade. O impedimento real era o **Rails 7.1**, e ele caiu em 07/10. Quem segurava
+# depois disso era um PINO EXATO no nosso próprio `Gemfile`. Subimos para o `devise 5.0.4` — que
+# é exatamente a versão que fecha as duas — mexendo em 4 gems, e dois remendos locais no
+# `user.rb` foram APAGADOS porque a gem passou a fazer o que eles faziam.
+#
+# Fica como exemplo do que a revisão desta lista é para achar: **um motivo que já não é verdade.**
+# Ele não envelheceu por descuido de quem o escreveu — estava certo quando foi escrito, e a
+# condição mudou em outro arquivo.
 
-  # ✅ AS DUAS ENTRADAS DO RUBY_LLM SAÍRAM DAQUI EM 28/10/2026, com a base na 4.19.
-  #
-  # Eram `CVE-2026-67987` e `CVE-2026-67989` (ReDoS no `ruby_llm 1.15.0`), listadas como "impossível:
-  # o `ai-agents` prende o `ruby_llm` em 1.x e a correção só existia em release candidate". A base subiu
-  # o `ruby_llm` para a 2.0.0 (release final) junto com o `ai-agents`, e o `bundle-audit` rodado com a
-  # lista sem elas não as acusa mais. O motivo deixou de ser verdade em outro arquivo, de novo.
+# ✅ AS DUAS ENTRADAS DO RUBY_LLM SAÍRAM DAQUI EM 28/10/2026, com a base na 4.19.
+#
+# Eram `CVE-2026-67987` e `CVE-2026-67989` (ReDoS no `ruby_llm 1.15.0`), listadas como "impossível:
+# o `ai-agents` prende o `ruby_llm` em 1.x e a correção só existia em release candidate". A base subiu
+# o `ruby_llm` para a 2.0.0 (release final) junto com o `ai-agents`, e o `bundle-audit` rodado com a
+# lista sem elas não as acusa mais. O motivo deixou de ser verdade em outro arquivo, de novo.
