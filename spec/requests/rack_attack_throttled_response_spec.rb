@@ -33,15 +33,29 @@ RSpec.describe 'Rack::Attack throttled response', type: :request do
     mfa_token = Mfa::TokenService.new(user: create(:user)).generate_token
 
     travel_to(Time.zone.at(1_699_999_920)) do
+      # The bare token and its one correct padding: the only two spellings jwt 3.x verifies.
       10.times do |i|
-        post '/auth/sign_in', params: { mfa_token: "#{mfa_token}#{'=' * i}", otp_code: '000000' }, env: { 'REMOTE_ADDR' => "198.51.100.#{i + 1}" }
-        expect(response).not_to have_http_status(:too_many_requests)
+        post '/auth/sign_in', params: { mfa_token: "#{mfa_token}#{'=' * (i % 2)}", otp_code: '000000' },
+                              env: { 'REMOTE_ADDR' => "198.51.100.#{i + 1}" }
+        expect(response).to have_http_status(:bad_request)
       end
 
-      post '/auth/sign_in', params: { mfa_token: "#{mfa_token}===", otp_code: '000000' }, env: { 'REMOTE_ADDR' => '198.51.100.99' }
+      post '/auth/sign_in', params: { mfa_token: "#{mfa_token}=", otp_code: '000000' }, env: { 'REMOTE_ADDR' => '198.51.100.99' }
     end
 
     expect(response).to have_http_status(:too_many_requests)
+  end
+
+  it 'never checks a code against a wrongly padded token' do
+    mfa_token = Mfa::TokenService.new(user: create(:user)).generate_token
+    allow(Mfa::AuthenticationService).to receive(:new).and_call_original
+
+    (2..5).each do |i|
+      post '/auth/sign_in', params: { mfa_token: "#{mfa_token}#{'=' * i}", otp_code: '000000' }, env: { 'REMOTE_ADDR' => "198.51.100.#{i}" }
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    expect(Mfa::AuthenticationService).not_to have_received(:new)
   end
 
   # Upstream runs Rails 8.0, which ignores the header and counts the request. Ours runs 8.1, which

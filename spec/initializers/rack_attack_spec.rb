@@ -225,11 +225,23 @@ describe 'Rack::Attack auth throttles' do
       expect(throttle_key('mfa_login/user', json_env({ mfa_token: mfa_token, otp_code: '123456' }))).to eq(user.id)
     end
 
-    it 'shares one key across alternate encodings of the same token' do
-      padded_token = "#{mfa_token}=="
+    # Upstream runs jwt 2.x, which reads any padded copy as the same token. Ours runs jwt 3.x, which
+    # still takes the one correct padding, and that copy has to share the key of the user.
+    it 'shares one key with the correctly padded copy of the same token' do
+      padded_token = "#{mfa_token}="
       expect(Mfa::TokenService.new(token: padded_token).verify_token).to eq(user)
 
       expect(throttle_key('mfa_login/user', form_env({ 'mfa_token' => padded_token, 'otp_code' => '123456' }))).to eq(user.id)
+    end
+
+    it 'leaves a wrongly padded copy to the token and ip limits, because it never verifies' do
+      padded_token = "#{mfa_token}=="
+      padded_env = form_env({ 'mfa_token' => padded_token, 'otp_code' => '123456' })
+      expect(Mfa::TokenService.new(token: padded_token).verify_token).to be_nil
+
+      expect(throttle_key('mfa_login/user', padded_env)).to be_nil
+      expect(throttle_key('mfa_login/token', padded_env)).to eq(padded_token)
+      expect(throttle_key('mfa_login/ip', padded_env)).to eq(ip)
     end
 
     it 'skips tokens that do not verify' do

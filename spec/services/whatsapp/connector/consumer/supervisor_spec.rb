@@ -32,6 +32,13 @@ RSpec.describe Whatsapp::Connector::Consumer::Supervisor, :redis_streams do
     redis.del(*keys) if keys.any?
   end
 
+  # Told to stop is not out yet: on a busy machine the thread may still be scheduled when the
+  # next tick reaps, and the lease is rightly kept for one tick more.
+  def wait_for_exit(*shards)
+    threads = supervisor.instance_variable_get(:@threads)
+    shards.each { |shard| threads[shard]&.join(5) }
+  end
+
   it 'takes every shard while it is the only consumer' do
     supervisor.tick
 
@@ -89,6 +96,7 @@ RSpec.describe Whatsapp::Connector::Consumer::Supervisor, :redis_streams do
     # Told to stop, but the lease is still ours until the thread is out.
     expect(redis.get("#{prefix}events:3:lease")).to eq('consumer-1')
 
+    wait_for_exit(2, 3)
     supervisor.tick
 
     expect(redis.get("#{prefix}events:3:lease")).to be_nil
@@ -103,6 +111,7 @@ RSpec.describe Whatsapp::Connector::Consumer::Supervisor, :redis_streams do
     allow(stuck).to receive(:stop) # the thread stays parked in run
 
     supervisor.quiet
+    wait_for_exit(1, 2, 3)
     supervisor.tick
 
     expect(redis.get("#{prefix}events:0:lease")).to eq('consumer-1')
