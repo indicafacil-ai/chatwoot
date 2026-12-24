@@ -112,6 +112,7 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
       expect(json_response['messages'][0]['content']).to eq 'This is a test message'
     end
 
+    # Upstream joins the two by the typed email alone. We do not: see UnprovenContactMergeGuard.
     it 'adds a private note when the email matches an identified contact' do
       identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'contact-email@chatwoot.com')
 
@@ -122,6 +123,7 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
 
       expect(response).to have_http_status(:success)
       note = account.conversations.find_by(display_id: response.parsed_body['id']).messages.find_by(private: true)
+      expect(note.conversation.contact_id).to eq contact.id
       expect(note.content).to include('contact-email@chatwoot.com')
       expect(note.content).to include("/contacts/#{identified_contact.id}")
       expect(response.parsed_body['messages'].pluck('content')).not_to include(note.content)
@@ -139,6 +141,20 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
       messages = account.conversations.find_by(display_id: response.parsed_body['id']).messages
       expect(messages.where(private: true).count).to eq 1
       expect(messages.pluck(:content)).to include('Hello from the team')
+    end
+
+    it 'keeps the visitor apart from an identified contact on an inbox that requires identity validation' do
+      web_widget.update!(hmac_mandatory: true)
+      identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'contact-email@chatwoot.com')
+
+      post '/api/v1/widget/conversations',
+           headers: { 'X-Auth-Token' => token },
+           params: conversation_params,
+           as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(account.conversations.find_by(display_id: response.parsed_body['id']).contact_id).to eq contact.id
+      expect(identified_contact.reload.conversations).to be_empty
     end
 
     it 'keeps the session on its own contact when the email belongs to an existing contact' do

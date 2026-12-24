@@ -2,7 +2,6 @@ import { ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import CaretAnchoredPicker from 'dashboard/components-next/preview-picker/CaretAnchoredPicker.vue';
-import TagAgents from '../conversation/TagAgents.vue';
 import CannedResponse from '../conversation/CannedResponse.vue';
 import VariableList from '../conversation/VariableList.vue';
 import MacroList from '../conversation/MacroList.vue';
@@ -20,9 +19,9 @@ vi.mock('dashboard/composables/useKeyboardEvents', () => ({
   useKeyboardEvents: vi.fn(),
 }));
 
-// Every picker the editor opens hands a search it gave up on back to the editor.
+// Every picker with its own search box hands a search it gave up on back to the editor.
+// TagAgents is not here: its search is typed in the editor itself, so there is nothing to hand back.
 describe.each([
-  ['TagAgents', TagAgents],
   ['CannedResponse', CannedResponse],
   ['VariableList', VariableList],
   ['MacroList', MacroList],

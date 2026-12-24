@@ -235,6 +235,31 @@ describe ActionCableListener do
     end
   end
 
+  describe '#typing_on in a Client API conversation' do
+    let(:api_inbox) { create(:inbox, account: account, channel: create(:channel_api, account: account)) }
+    let(:api_conversation) { create(:conversation, account: account, inbox: api_inbox) }
+    let!(:event) { Events::Base.new(:'conversation.typing_on', Time.zone.now, conversation: api_conversation, user: agent, is_private: false) }
+
+    # The fork sends Client API sessions their own job, with the contact's copy of the conversation.
+    it 'sends the contact the conversation payload of the contact' do
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+      allow(ContactSessionBroadcastJob).to receive(:perform_later)
+
+      listener.conversation_typing_on(event)
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later).once.with(
+        [admin.pubsub_token],
+        'conversation.typing_on',
+        { conversation: api_conversation.push_event_data, user: agent.push_event_data, account_id: account.id, is_private: false }
+      )
+      expect(ContactSessionBroadcastJob).to have_received(:perform_later).once.with(
+        [api_conversation.contact_inbox.pubsub_token],
+        'conversation.typing_on',
+        { conversation: api_conversation.contact_push_event_data, user: agent.push_event_data, account_id: account.id, is_private: false }
+      )
+    end
+  end
+
   describe '#typing_on with contact' do
     let(:event_name) { :'conversation.typing_on' }
     let!(:event) { Events::Base.new(event_name, Time.zone.now, conversation: conversation, user: conversation.contact, is_private: false) }

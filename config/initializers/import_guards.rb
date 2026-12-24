@@ -247,6 +247,13 @@ module ImportGuards
         Events::Types::MESSAGE_CREATED, Time.zone.now, message: self, performed_by: Current.executed_by
       )
     end
+
+    # Upstream moved this out of the callbacks above in 4.21.0, into the message's own transaction. It
+    # assigns whatever row was just written, so history would drag a live thread back to its own date.
+    # `Import::HistorySettlement#stamp_activity` sets the clocks once per conversation instead.
+    def set_conversation_activity
+      super unless Import::SilentWrite.on?
+    end
   end
 end
 

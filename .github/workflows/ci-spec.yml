@@ -44,7 +44,7 @@ jobs:
       - name: Run frontend tests
         # --no-cache (padrao do script `test`) estoura memoria no runner;
         # chamamos o vitest direto com heap maior.
-        run: npx vitest run --no-coverage --reporter=basic
+        run: npx vitest run --no-coverage --reporter=dot
         env:
           TZ: UTC
           NODE_OPTIONS: --max-old-space-size=4096
@@ -103,6 +103,11 @@ jobs:
 
       - name: Install pnpm dependencies
         run: pnpm install --frozen-lockfile
+
+      # Sem ela o ruby-vips carrega sem as classes e os testes de imagem falham. A nossa imagem Docker
+      # traz a própria libvips; as máquinas do GitHub não trazem nenhuma.
+      - name: Install libvips
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
 
       - name: Strip enterprise code
         # Nosso fork e CE. Sem isso os specs enterprise falham por dependencias

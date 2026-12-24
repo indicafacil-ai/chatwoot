@@ -14,13 +14,27 @@ class MessageFinder
   end
 
   def perform
-    current_messages
+    page = current_messages.to_a
+    Message.preload_payload(page, available_records: conversation_records(page)) if page.any?
+    page
   end
 
   private
 
+  # The preloader reuses these records instead of querying them. A contact's payload reads its account.
+  # A record can be missing while its async deletion still runs.
+  def conversation_records(page)
+    records = [@conversation.inbox]
+    records.push(@conversation.contact, @conversation.account) if page.any? { |message| sent_by_conversation_contact?(message) }
+    records.compact
+  end
+
+  def sent_by_conversation_contact?(message)
+    message.sender_type == 'Contact' && message.sender_id == @conversation.contact_id
+  end
+
   def conversation_messages
-    @conversation.messages.includes(:attachments, :sender, sender: { avatar_attachment: [:blob] })
+    @conversation.messages
   end
 
   def messages
@@ -94,16 +108,15 @@ class MessageFinder
     messages.where('(messages.created_at, messages.id) < (?, ?)', at, before_id)
   end
 
-  # Queried off the bare relation: `messages` carries the `includes` this finder needs for
-  # rendering, and Rails would try to eager-load the polymorphic sender for a one-column
-  # read. A cursor naming a message from another conversation has no timestamp to compare
+  # A cursor naming a message from another conversation has no timestamp to compare
   # against, which is the one case that keeps the id-only filter.
   def cursor_timestamp(message_id)
     Message.where(conversation_id: @conversation.id, id: message_id).pick(:created_at)
   end
 
   def messages_latest
-    page_window(messages)
+    # account_id lets Postgres use the (conversation_id, account_id, ...) index here.
+    page_window(messages.where(account_id: @conversation.account_id))
   end
 
   # Reactions don't count toward the page limit — otherwise a heavily-reacted

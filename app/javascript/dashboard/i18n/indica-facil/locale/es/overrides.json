@@ -49,7 +49,7 @@
     }
   },
   "GENERAL_SETTINGS": {
-    "UPDATE_CHATWOOT": "Hay una actualización {latest%BRAND%Version} para %BRAND% disponible. Por favor, actualiza tu instancia.",
+    "UPDATE_CHATWOOT": "Hay una actualización {latestChatwootVersion} para %BRAND% disponible. Por favor, actualiza tu instancia.",
     "PAYMENT_PENDING": "Tu pago está pendiente. Por favor actualiza tu información de pago para seguir usando %BRAND%",
     "UPGRADE": "Upgrade to continue using %BRAND%",
     "LIMITS_UPGRADE": "Su cuenta ha excedido los límites de uso, por favor actualice su plan para seguir usando %BRAND%"
@@ -117,8 +117,7 @@
   },
   "YEAR_IN_REVIEW": {
     "SHARE_MODAL": {
-      "SHARE_TEXT": "¡Mira mi resumen del año {year} con %BRAND%!",
-      "BRANDING": "Hecho con %BRAND%"
+      "SHARE_TEXT": "Este fue mi {year} en %BRAND%."
     }
   },
   "AUTOMATION": {
@@ -128,7 +127,8 @@
     "NO_RESULTS": "No se encontraron reglas de automatización que coincidan con tu búsqueda",
     "ACTIONS": {
       "REMOVE_ASSIGNED_AGENT": "Eliminar agente asignado",
-      "REMOVE_ASSIGNED_TEAM": "Eliminar equipo asignado"
+      "REMOVE_ASSIGNED_TEAM": "Eliminar equipo asignado",
+      "SEND_WHATSAPP_TEMPLATE": "Enviar una plantilla de WhatsApp"
     },
     "ADD": {
       "FORM": {
@@ -157,6 +157,15 @@
     },
     "EVENTS": {
       "MONITOR_MATCHED": "Coincidencia del monitor"
+    },
+    "ERRORS": {
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Selecciona una bandeja de entrada y una plantilla, y completa todos los valores de la plantilla"
+    },
+    "ACTION": {
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "Bandeja de entrada de WhatsApp",
+        "INBOX_HELP": "La plantilla se envía solo en las conversaciones de esta bandeja de entrada, incluso después de que se cierre la ventana de respuesta de 24 horas."
+      }
     }
   }
 }

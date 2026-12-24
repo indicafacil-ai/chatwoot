@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'benchmark'
 
 RSpec.describe Whatsapp::Session::Inbound::Locks do
   let(:channel) { create(:channel_whatsapp, provider: 'native', validate_provider_config: false, sync_templates: false) }

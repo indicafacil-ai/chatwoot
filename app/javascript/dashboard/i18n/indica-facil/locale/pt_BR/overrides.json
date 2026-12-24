@@ -49,6 +49,14 @@
     },
     "WIDGET_BUILDER": {
       "BRANDING_TEXT": "Desenvolvido por %BRAND%"
+    },
+    "TRIAL_PAYWALL": {
+      "BADGE": "Incluído no seu período de teste",
+      "TITLE": "Libere as caixas de e-mail",
+      "DESCRIPTION": "As caixas de e-mail estão incluídas no seu período de teste. Adicione uma forma de pagamento para experimentar sem custo.",
+      "BUTTON": "Adicionar forma de pagamento",
+      "NOTE": "Nada será cobrado até o fim do período de teste. Cancele quando quiser no portal de cobrança.",
+      "ASK_ADMIN": "Peça a um administrador para adicionar uma forma de pagamento e liberar as caixas de e-mail durante o período de teste."
     }
   },
   "INTEGRATION_SETTINGS": {
@@ -83,7 +91,11 @@
   "PROFILE_SETTINGS": {
     "FORM": {
       "AUDIO_NOTIFICATIONS_SECTION": {
-        "READ_MORE": "Ler mais"
+        "READ_MORE": "Ler mais",
+        "ASSIGNMENT_ALERTS": {
+          "TITLE": "Alertas de atribuição",
+          "CONVERSATION_ASSIGNED": "Uma conversa foi atribuída a mim"
+        }
       },
       "INTERFACE_SECTION": {
         "NOTE": "Personalize a aparência do seu painel do %BRAND%."
@@ -125,6 +137,11 @@
   "AUTOMATION": {
     "ACTIONS": {
       "REMOVE_ASSIGNED_AGENT": "Remover Agente Atribuído"
+    },
+    "TRIAL_PAYWALL": {
+      "TITLE": "Libere as condições do Captain",
+      "DESCRIPTION": "As condições do Captain estão incluídas no seu período de teste. Adicione uma forma de pagamento para usá-las sem custo. Nada será cobrado até o fim do teste.",
+      "BUTTON": "Adicionar forma de pagamento"
     }
   },
   "AUDIT_LOGS": {
@@ -167,6 +184,31 @@
       "NAME": {
         "PLACEHOLDER": "Guia do Usuário | %BRAND%"
       }
+    },
+    "PORTAL_SETTINGS": {
+      "NAV": {
+        "ACCESS": "Acesso"
+      },
+      "ACCESS": {
+        "HEADER": "Acesso",
+        "DESCRIPTION": "Escolha quem pode ler esta central de ajuda.",
+        "PUBLIC": {
+          "LABEL": "Pública",
+          "DESCRIPTION": "Qualquer pessoa com o link pode ler, e os buscadores podem indexar."
+        },
+        "PASSWORD": {
+          "LABEL": "Protegida por senha",
+          "DESCRIPTION": "Os visitantes digitam uma senha compartilhada antes de ler qualquer coisa."
+        },
+        "PASSWORD_FIELD": {
+          "LABEL": "Senha",
+          "PLACEHOLDER": "Digite uma senha",
+          "HELP": "Compartilhe esta senha com quem deve ter acesso.",
+          "CHANGE_HELP": "Deixe em branco para manter a senha atual. Ao trocá-la, todos precisam entrar de novo."
+        },
+        "LINKED_INBOXES": "Primeiro, remova esta central de ajuda destas caixas de entrada. Os visitantes delas não conseguem digitar a senha ali.",
+        "SAVE": "Salvar alterações"
+      }
     }
   },
   "LOGIN": {
@@ -198,8 +240,205 @@
   },
   "YEAR_IN_REVIEW": {
     "SHARE_MODAL": {
-      "SHARE_TEXT": "Confira minha retrospectiva de {year} com o %BRAND%!",
-      "BRANDING": "Feito com %BRAND%"
+      "SHARE_TEXT": "Este foi o meu {year} no %BRAND%.",
+      "SHARE": "Compartilhar",
+      "FAILED": "Não foi possível criar a imagem. Tente de novo."
+    },
+    "INTRO": {
+      "LEAD": "Oi, {name}! Este é",
+      "LEAD_WITHOUT_NAME": "Oi! Este é",
+      "UNIT": "o resumo do seu ano",
+      "REMARK": "Vamos relembrar o seu ano em conversas."
+    },
+    "CONVERSATIONS": {
+      "LEAD": "Neste ano, você recebeu",
+      "UNIT": "conversa | conversas",
+      "REMARKS": {
+        "0_50": "Toda caixa de entrada começa com uma primeira resposta. Você estava lá.",
+        "50_100": "O bastante para conhecer pelo nome quase todos os clientes de sempre.",
+        "100_500": "É uma caixa de entrada movimentada, e você deu conta.",
+        "500_2000": "O volume não parou de crescer. Você também não.",
+        "2000_10000": "É gente para encher uma cidade pequena.",
+        "10000_PLUS": "É uma cidade inteira batendo à sua porta."
+      }
+    },
+    "REPLIES": {
+      "LEAD": "Você enviou",
+      "UNIT": "resposta | respostas",
+      "PER_DAY": "São cerca de {count} para cada dia do ano."
+    },
+    "PRIVATE_NOTES": {
+      "LEAD": "Nos bastidores, você deixou",
+      "UNIT": "nota privada | notas privadas",
+      "REMARKS": {
+        "FEW": "Cada uma poupou uma pergunta a um colega.",
+        "SOME": "É muito contexto que o seu time nem precisou pedir.",
+        "MANY": "Quase uma segunda caixa de entrada, escrita só para o seu time."
+      }
+    },
+    "RESOLVED": {
+      "LEAD": "Você resolveu",
+      "REMARK": "Cada uma é um cliente que saiu com uma resposta."
+    },
+    "BUSIEST_DAY": {
+      "LEAD": "Seu dia mais movimentado foi",
+      "UNIT": "{count} conversa | {count} conversas",
+      "PEAK_HOUR": "A maior parte das suas respostas saiu por volta de {hour}."
+    },
+    "FIRST_RESPONSE": {
+      "LEAD": "Os clientes tiveram sua resposta em",
+      "UNIT": "{unit} em média",
+      "UNITS": {
+        "SECONDS": "segundo | segundos",
+        "MINUTES": "minuto | minutos",
+        "HOURS": "hora | horas",
+        "DAYS": "dia | dias"
+      },
+      "REMARKS": {
+        "UNDER_2_MINUTES": "Mais rápido que a maioria das notificações.",
+        "UNDER_15_MINUTES": "Os clientes mal tiveram tempo de esperar.",
+        "UNDER_2_HOURS": "Um ritmo constante, com tempo para fazer bem feito.",
+        "LONGER": "Você usou o tempo para fazer bem feito."
+      }
+    },
+    "CSAT": {
+      "LEAD": "Os clientes deram a você nota",
+      "UNIT": "de 5",
+      "FIVE_STARS": "{count} cliente deu 5 estrelas a você. | {count} clientes deram 5 estrelas a você.",
+      "TOTAL": "Com base em {count} avaliação. | Com base em {count} avaliações."
+    },
+    "SUMMARY": {
+      "LEAD": "E assim foi",
+      "PER_DAY": "São cerca de {count} por dia",
+      "THANKS": "Agradecemos por cada resposta, {name}.",
+      "THANKS_WITHOUT_NAME": "Agradecemos por cada resposta.",
+      "SEE_YOU": "Até {nextYear}!",
+      "SHARE_CTA": "Compartilhar meu ano",
+      "LABELS": {
+        "CONVERSATIONS": "Conversas",
+        "REPLIES": "Respostas enviadas",
+        "PRIVATE_NOTES": "Notas privadas",
+        "RESOLVED": "Resolvidas",
+        "BUSIEST_DAY": "Dia mais movimentado",
+        "FIRST_RESPONSE": "Tempo da 1ª resposta",
+        "CSAT": "Nota dos clientes"
+      }
+    },
+    "SHARE_CARD": {
+      "LEAD": "O ano de {name} no Chatwoot",
+      "LEAD_WITHOUT_NAME": "Meu ano no Chatwoot",
+      "TAG": "Resumo de {year}",
+      "THANKS": "Agradecemos por cada resposta.\nAté {nextYear}!"
+    },
+    "BANNER": {
+      "DESCRIPTION": "Seu ano no Chatwoot está pronto.",
+      "DISMISS": "Dispensar"
+    },
+    "NAVIGATION": {
+      "GO_TO_SLIDE": "Ir para o slide {number}"
+    }
+  },
+  "CHAT_LIST": {
+    "SORT_MENU": {
+      "GROUPS": {
+        "LAST_ACTIVITY": "Última atividade",
+        "LAST_MESSAGE": "Última mensagem",
+        "DATE_CREATED": "Data de criação",
+        "PRIORITY": "Prioridade",
+        "UNREAD_COUNT": "Não lidas",
+        "PENDING_RESPONSE": "Aguardando resposta"
+      },
+      "ORDERS": {
+        "MOST_RECENT": "Mais recentes primeiro",
+        "LEAST_RECENT": "Menos recentes primeiro",
+        "NEWEST_CONVERSATION": "Conversas mais novas primeiro",
+        "OLDEST_CONVERSATION": "Conversas mais antigas primeiro",
+        "HIGHEST_PRIORITY": "Maior prioridade primeiro",
+        "LOWEST_PRIORITY": "Menor prioridade primeiro",
+        "PRIORITY_THEN_AGE": "Maior prioridade e, depois, mais antigas",
+        "HIGHEST_UNREAD": "Mais não lidas primeiro",
+        "LONGEST_WAITING": "Maior espera primeiro",
+        "SHORTEST_WAITING": "Menor espera primeiro"
+      }
+    }
+  },
+  "CHANNEL_SELECTOR": {
+    "NEEDS_CARD": "Adicionar um cartão"
+  },
+  "CAPTAIN": {
+    "TRIAL_PAYWALL": {
+      "BADGE": "Incluído no seu período de teste",
+      "TITLE": "Libere o Captain IA",
+      "DESCRIPTION": "O Captain está incluído no seu período de teste. Adicione uma forma de pagamento para experimentar sem custo.",
+      "FEATURES": [
+        "Responde às dúvidas dos clientes com base na sua central de ajuda e nos seus documentos",
+        "Passa a conversa para o seu time quando precisa de ajuda",
+        "Apoia seus agentes como copiloto"
+      ],
+      "BUTTON": "Adicionar forma de pagamento",
+      "NOTE": "Nada será cobrado até o fim do período de teste. Cancele quando quiser no portal de cobrança.",
+      "ASK_ADMIN": "Peça a um administrador para adicionar uma forma de pagamento e liberar o Captain durante o período de teste."
+    },
+    "CUSTOM_TOOLS": {
+      "TRIAL_PAYWALL": {
+        "BADGE": "Incluído no seu período de teste",
+        "TITLE": "Libere as ferramentas do Captain",
+        "DESCRIPTION": "As ferramentas do Captain estão incluídas no seu período de teste. Adicione uma forma de pagamento para experimentar sem custo.",
+        "FEATURES": [
+          "Consulte pedidos e dados de contas nos seus próprios sistemas",
+          "Execute ações para os clientes enquanto o Captain os atende",
+          "Conecte qualquer API HTTP sem escrever código"
+        ],
+        "BUTTON": "Adicionar forma de pagamento",
+        "NOTE": "Nada será cobrado até o fim do período de teste. Cancele quando quiser no portal de cobrança.",
+        "ASK_ADMIN": "Peça a um administrador para adicionar uma forma de pagamento e liberar as ferramentas do Captain durante o período de teste."
+      }
+    }
+  },
+  "ONBOARDING_NEXT": {
+    "FIELDS": {
+      "CURRENCY": "Moeda da cobrança"
+    }
+  },
+  "MONITORS": {
+    "TRIAL_PAYWALL": {
+      "BADGE": "Incluído no seu período de teste",
+      "TITLE": "Libere os monitores",
+      "DESCRIPTION": "Os monitores estão incluídos no seu período de teste. Adicione uma forma de pagamento para experimentar sem custo.",
+      "FEATURES": [
+        "Acompanhe todas as conversas em busca dos momentos que importam para você",
+        "Receba um aviso no Slack quando uma conversa corresponder",
+        "Acione automações quando um monitor encontrar uma correspondência"
+      ],
+      "BUTTON": "Adicionar forma de pagamento",
+      "NOTE": "Nada será cobrado até o fim do período de teste. Cancele quando quiser no portal de cobrança.",
+      "ASK_ADMIN": "Peça a um administrador para adicionar uma forma de pagamento e liberar os monitores durante o período de teste."
+    }
+  },
+  "SIDEBAR": {
+    "TRIAL": {
+      "TITLE": "Teste do plano {plan}",
+      "DAYS_LEFT": "Termina hoje | Falta 1 dia | Faltam {days} dias",
+      "TOOLTIP_NO_CARD": "Adicione um cartão para liberar as caixas de e-mail e o Captain",
+      "TOOLTIP": "Seu plano pago começa em {date}",
+      "TOOLTIP_CANCELLED": "Cancelado. Você pode usar o teste até {date}"
+    }
+  },
+  "BILLING_SETTINGS": {
+    "CURRENT_PLAN": {
+      "TRIAL_ENDS_ON": "O teste termina em"
+    },
+    "TRIAL": {
+      "ADD_CARD": {
+        "TITLE": "Libere as caixas de e-mail e o Captain IA",
+        "DESCRIPTION": "Adicione uma forma de pagamento para experimentar estes recursos sem custo. Nada será cobrado até o fim do período de teste.",
+        "BUTTON": "Adicionar um cartão"
+      },
+      "ENDED": {
+        "TITLE": "Seu período de teste terminou",
+        "DESCRIPTION": "Nenhum cartão foi adicionado, então sua conta passou para o plano gratuito Hacker. Escolha um plano pago para ter de volta as caixas de e-mail, o Captain e os outros recursos pagos.",
+        "BUTTON": "Escolher um plano"
+      }
     }
   }
 }

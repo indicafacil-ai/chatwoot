@@ -9,6 +9,7 @@ class SuperAdmin::InstanceStatusesController < SuperAdmin::ApplicationController
     instance_meta
     baileys_api_version
     slack_webhook_signature
+    secret_key_base_status
   end
 
   # O webhook do Slack nao tem sessao nem token: a assinatura e a UNICA cerca dele. Sem
@@ -47,6 +48,10 @@ class SuperAdmin::InstanceStatusesController < SuperAdmin::ApplicationController
     migrations_paths = ActiveRecord::Migrator.migrations_paths
     migrations_context = ActiveRecord::MigrationContext.new(migrations_paths)
     @metrics['Database Migrations'] = migrations_context.needs_migration? ? 'pending' : 'completed'
+  end
+
+  def secret_key_base_status
+    @metrics['Secret key base'] = SecretKeyBaseValidator.placeholder?(Rails.application.secret_key_base) ? 'placeholder' : 'configured'
   end
 
   def chatwoot_version

@@ -29,14 +29,16 @@ json.meta do
     end
   end
   json.hmac_verified conversation.contact_inbox&.hmac_verified
+  json.participant_ids conversation.conversation_participants.map(&:user_id)
 end
 
 json.id conversation.display_id
 # Two distinct queries on purpose: the seed below is the pagination cursor and
 # must be the newest renderable message, while `last_non_activity_message` is
 # the chat list preview and must skip activity messages. See the invariants
-# documented on both `Conversation` methods before touching either.
-seed_message = conversation.dashboard_seed_message
+# documented on both `Conversation` methods (read through the message summary) before touching either.
+message_summary = conversation.message_summary
+seed_message = message_summary.last_message
 json.messages seed_message ? [seed_message.push_event_data] : []
 
 json.account_id conversation.account_id
@@ -57,8 +59,8 @@ json.created_at conversation.created_at.to_i
 json.updated_at conversation.updated_at&.floor(6).to_f
 json.timestamp conversation.last_activity_at.to_i
 json.first_reply_created_at conversation.first_reply_created_at.to_i
-json.unread_count conversation.unread_incoming_messages.count
-last_non_activity_message = conversation.last_non_activity_message
+json.unread_count message_summary.unread_count
+last_non_activity_message = message_summary.last_non_activity_message
 if last_non_activity_message
   json.last_non_activity_message do
     json.merge! last_non_activity_message.push_event_data
@@ -90,6 +92,7 @@ json.group_left conversation.contact_inbox&.group_left? if conversation.group_ty
 # When this number's session last answered that it has no WhatsApp account, which is what the
 # conversation warns about. Only WhatsApp inboxes carry it; nil once the number is known to exist.
 json.whatsapp_missing_checked_at conversation.contact_inbox&.whatsapp_missing_checked_at&.to_i if conversation.inbox.whatsapp?
+json.last_message_at conversation.last_message_at&.to_f
 json.priority conversation.priority
 json.waiting_since conversation.waiting_since.to_i.to_i
 sla_applicable = conversation.account.feature_enabled?('sla') && (!conversation.respond_to?(:sla_applicable?) || conversation.sla_applicable?)

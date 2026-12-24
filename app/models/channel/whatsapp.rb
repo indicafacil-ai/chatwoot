@@ -34,6 +34,7 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   # Session providers (native, uazapi) answer through this module; every override falls
   # back to `super` for the cloud and legacy providers.
   prepend Whatsapp::Session::ChannelExtension
+  include WhatsappMessagingAccount
 
   self.table_name = 'channel_whatsapp'
   EDITABLE_ATTRS = [:phone_number, :provider, { provider_config: {} }].freeze

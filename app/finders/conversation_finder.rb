@@ -15,8 +15,7 @@ class ConversationFinder
 
   def initialize(current_user, params)
     @current_user = current_user
-    @current_account = current_user.account
-    @is_admin = current_account.account_users.find_by(user_id: current_user.id)&.administrator?
+    @current_account = Current.account
     @params = params
   end
 
@@ -74,7 +73,6 @@ class ConversationFinder
   private
 
   def set_up
-    set_inboxes
     set_team
     set_assignee_type
 
@@ -85,14 +83,6 @@ class ConversationFinder
     filter_by_labels
     filter_by_query
     filter_by_source_id
-  end
-
-  def set_inboxes
-    @inbox_ids = if params[:inbox_id]
-                   @current_user.assigned_inboxes.where(id: params[:inbox_id])
-                 else
-                   @current_user.assigned_inboxes.pluck(:id)
-                 end
   end
 
   def set_assignee_type
@@ -108,7 +98,8 @@ class ConversationFinder
 
     return unless params[:inbox_id]
 
-    @conversations = @conversations.where(inbox_id: @inbox_ids)
+    inbox_ids = @current_user.assigned_inboxes.where(id: params[:inbox_id]).pluck(:id)
+    @conversations = @conversations.where(inbox_id: inbox_ids)
   end
 
   def find_all_conversations
@@ -216,14 +207,14 @@ class ConversationFinder
   def conversations_base_query
     @conversations.includes(
       :taggings, :team, :contact_inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }
-    ).preload(inbox: :channel, ai_assignee: { avatar_attachment: [:blob] })
+    ).preload(:conversation_participants, inbox: :channel, ai_assignee: { avatar_attachment: [:blob] })
   end
 
   def conversations
     @conversations = conversations_base_query
     # Pinned conversations lead the list regardless of the sort the agent picked, since every sort_on_* scope
     # only appends to the ORDER BY.
-    @conversations = Conversations::SortService.apply(@conversations.pinned_first_for(current_user), params[:sort_by])
+    @conversations = Conversations::SortService.apply(@conversations.pinned_first_for(current_user), params[:sort_by], account: current_account)
 
     if params[:updated_within].present?
       @conversations.where('conversations.updated_at > ?', Time.zone.now - params[:updated_within].to_i.seconds)

@@ -136,13 +136,15 @@ usePageCommands(() =>
       </Input>
     </div>
     <div
-      class="flex items-center gap-3 shrink-0"
+      class="flex items-center gap-3 min-w-0 sm:shrink-0"
       :class="{ 'flex-row-reverse sm:flex-row': !slots.tabs }"
     >
-      <slot name="count" />
+      <div v-if="slots.count" class="min-w-0">
+        <slot name="count" />
+      </div>
       <div
         v-if="slots.count && slots.actions"
-        class="w-px h-3 rounded-lg bg-n-weak ltr:ml-1 ltr:mr-2 rtl:ml-2 rtl:mr-1 flex-shrink-0"
+        class="hidden sm:block w-px h-3 rounded-lg bg-n-weak ltr:ml-1 ltr:mr-2 rtl:ml-2 rtl:mr-1 flex-shrink-0"
       />
       <slot name="actions" />
     </div>
