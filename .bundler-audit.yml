@@ -28,7 +28,7 @@
 # ReDoS de criticidade alta, até a base subir para a 2.0 —, a pergunta deixa de ser "ignoro mais um?"
 # e passa a ser "por quanto tempo ainda dependemos disto?". É para essa conversa que a data existe.
 #
-# REVISAR-EM: 2026-12-26
+# REVISAR-EM: 2027-01-23
 #
 # Ao revisar: conferir se a restrição que impede a correção caiu. Se caiu, subir a gem e APAGAR a
 # linha daqui. Nunca estender a data sem reler o motivo. E nunca deixar linha que já não é acusada:
@@ -38,7 +38,12 @@
 # dado como "impossivel" porque o vite_ruby exigia rack-proxy ~> 0.6. O vite_ruby 3.10.6 aceita
 # >= 0.6.1, e subimos para o rack-proxy 1.0.3 (a versao do Chatwoot oficial 4.20.1). Medido: com a
 # lista vazia, o bundle-audit nao acusa nada. Aviso novo volta a entrar aqui, com motivo e prazo.
-ignore: []
+ignore:
+  # 24/12/2026: jwt 2.10.3, `nbf` não numérico passa pela checagem "Not Before" (criticidade baixa).
+  # A correção só existe no jwt 3.3.1, e googleauth, signet, twilio-ruby e web-push exigem jwt < 3.
+  # O único lugar nosso que lê `nbf` (contact_identity/strategies/jwt_strategy.rb) confere antes que
+  # ele é número. Ao revisar: ver se essas quatro já aceitam o 3.x.
+  - GHSA-gp6v-qjfx-hrxc
 
   # ✅ AS DUAS ENTRADAS DO DEVISE SAÍRAM DAQUI EM 11/10/2026, e é assim que esta lista encolhe.
   #

@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useRoute, useRouter } from 'vue-router';
 import { emitter } from 'shared/helpers/mitt';
-import { useAlert } from 'dashboard/composables';
+import { useAlert, useAssignmentError } from 'dashboard/composables';
 import { useConversationLabels } from 'dashboard/composables/useConversationLabels';
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useAgentsList } from 'dashboard/composables/useAgentsList';
@@ -26,6 +26,8 @@ import {
   SEND_TRANSCRIPT_ACTION,
   UNMUTE_ACTION,
   MUTE_ACTION,
+  PIN_ACTION,
+  UNPIN_ACTION,
   commandPage,
   localizeActions,
 } from 'dashboard/modules/command-bar/commands';
@@ -135,6 +137,7 @@ export function useConversationCommands() {
   const replyMode = useMapGetter('draftMessages/getReplyEditorMode');
   const contextMenuChatId = useMapGetter('getContextMenuChatId');
   const teams = useMapGetter('teams/getTeams');
+  const isPinned = useMapGetter('conversationPins/isPinned');
   const getDraftMessage = useMapGetter('draftMessages/get');
 
   const conversationId = computed(() => currentChat.value?.id);
@@ -167,6 +170,37 @@ export function useConversationCommands() {
     return [];
   });
 
+  // Both store actions roll back and rethrow, so a refused assignment has to be shown from here.
+  const assignAgent = async agent => {
+    try {
+      await store.dispatch('assignAgent', {
+        conversationId: conversationId.value,
+        assignee: agent,
+      });
+    } catch (error) {
+      useAssignmentError(error, t('CONVERSATION.CHANGE_AGENT_FAILED'));
+    }
+  };
+
+  const assignTeam = async team => {
+    try {
+      await store.dispatch('assignTeam', {
+        conversationId: conversationId.value,
+        team,
+      });
+    } catch (error) {
+      useAssignmentError(error, t('CONVERSATION.CHANGE_TEAM_FAILED'));
+    }
+  };
+
+  const pinCommands = computed(() => {
+    if (isPinned.value(conversationId.value)) return [UNPIN_ACTION];
+    // Resolving drops the pins, so pinning a resolved conversation would only burn one of the five slots.
+    return currentChat.value?.status === wootConstants.STATUS_TYPE.RESOLVED
+      ? []
+      : [PIN_ACTION];
+  });
+
   const assignAgentCommands = computed(() =>
     page(
       'assign_an_agent',
@@ -186,11 +220,7 @@ export function useConversationCommands() {
               },
             }
           : { icon: 'i-lucide-circle-slash' }),
-        run: () =>
-          store.dispatch('assignAgent', {
-            conversationId: conversationId.value,
-            agentId: agent.id,
-          }),
+        run: () => assignAgent(agent),
       }))
     )
   );
@@ -208,11 +238,7 @@ export function useConversationCommands() {
         title: team.name,
         section: section('CHANGE_TEAM'),
         icon: team.id ? 'i-lucide-users' : 'i-lucide-circle-slash',
-        run: () =>
-          store.dispatch('assignTeam', {
-            conversationId: conversationId.value,
-            teamId: team.id,
-          }),
+        run: () => assignTeam(team),
       }))
     );
   });
@@ -387,6 +413,7 @@ export function useConversationCommands() {
       [
         ...statusCommands.value,
         currentChat.value?.muted ? UNMUTE_ACTION : MUTE_ACTION,
+        ...pinCommands.value,
         SEND_TRANSCRIPT_ACTION,
       ],
       t

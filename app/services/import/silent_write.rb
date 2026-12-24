@@ -42,6 +42,8 @@
 #                                            Under `:announce` it re-emits `message.created`
 #                                            on its own, so the thread an operator has open
 #                                            fills in rather than only the list card
+#   Message#set_conversation_activity        the clocks the inbox sorts by, which the importer
+#                                            sets itself, forward only
 #   Contact#ip_lookup                        a job to resolve an address an imported contact
 #                                            does not carry. Useless at either level
 #   Conversation#run_auto_assignment         archive only: half a million archived threads

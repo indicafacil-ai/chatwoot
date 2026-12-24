@@ -108,6 +108,15 @@ es:
       internal_chat_mention: Le mencionaron en %{name}
       internal_chat_new_message: Mensaje nuevo de %{name}
   conversations:
+    unverified_contact_match:
+      note: |-
+        Este visitante escribió datos que pertenecen a un contacto existente. No pudimos confirmar que sea la misma persona, así que no vinculamos esta conversación a ese contacto ni guardamos los datos.
+
+        %{matches}
+
+        Si confirmas que es la misma persona, fusiona los contactos desde el panel del contacto.
+      email: '- Correo: `%{value}`, coincide con [`%{contact_name}`](%{contact_url})'
+      phone_number: '- Teléfono: `%{value}`, coincide con [`%{contact_name}`](%{contact_url})'
     activity:
       group_participants:
         add:

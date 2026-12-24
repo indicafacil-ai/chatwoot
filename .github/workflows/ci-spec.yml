@@ -44,7 +44,7 @@ jobs:
       - name: Run frontend tests
         # --no-cache (padrao do script `test`) estoura memoria no runner;
         # chamamos o vitest direto com heap maior.
-        run: npx vitest run --no-coverage --reporter=basic
+        run: npx vitest run --no-coverage --reporter=dot
         env:
           TZ: UTC
           NODE_OPTIONS: --max-old-space-size=4096

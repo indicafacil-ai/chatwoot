@@ -177,7 +177,9 @@ RSpec.describe 'Unproven contact merge on public channels', type: :request do
 
   describe 'PUT /api/v1/widget/messages/:id (email collect card)' do
     let!(:conversation) { create(:conversation, account: account, inbox: web_widget.inbox, contact: visitor, contact_inbox: visitor_session) }
-    let!(:email_card) { create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, content_type: 'input_email') }
+    let!(:email_card) do
+      create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, content_type: 'input_email', message_type: :template)
+    end
 
     before do
       put api_v1_widget_message_url(email_card.id), params: { website_token: web_widget.website_token, contact: { email: customer.email } },
@@ -332,11 +334,11 @@ RSpec.describe 'Unproven contact merge on public channels', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
-  # Upstream turns these into a private note that points the agent at the contact the visitor's
-  # value belongs to (Conversations::UnverifiedContactNoteService).
-  describe 'the unverified matches handed to upstream' do
+  # They become a private note that points the agent at the contact the visitor's value belongs to
+  # (Conversations::UnverifiedContactNoteService).
+  describe 'the unverified matches' do
     def identify(params)
-      action = ContactIdentifyAction.new(contact: visitor, params: params)
+      action = ContactIdentifyAction.new(contact: visitor, params: params, contact_inbox: visitor_session)
       UnprovenContactMergeGuard.unproven { action.perform }
       action
     end

@@ -32,7 +32,7 @@ describe Messages::MessageBuilder do
 
     it 'refuses an incoming message outside an API inbox, like the String does' do
       expect { described_class.new(user, conversation, { content: 'test', message_type: :incoming }).perform }
-        .to raise_error 'Incoming messages are only allowed in Api inboxes'
+        .to raise_error I18n.t('errors.messages.message_type.incoming_api_inbox_only')
       expect(conversation.messages.where(content: 'test')).to be_empty
     end
 
@@ -175,6 +175,22 @@ describe Messages::MessageBuilder do
     end
   end
 
+  describe '#perform when message_type is not a message type name' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+      context "when message_type is #{message_type.inspect}" do
+        let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
+
+        it 'raises without creating a message' do
+          expect { message_builder }.to raise_error("Invalid message_type \"#{message_type}\". Use one of: outgoing, incoming.")
+          expect(conversation.messages.count).to eq(0)
+        end
+      end
+    end
+  end
+
   describe '#perform when message_type is incoming' do
     context 'when channel is not api' do
       let(:params) do
@@ -185,7 +201,7 @@ describe Messages::MessageBuilder do
       end
 
       it 'creates throws error when channel is not api' do
-        expect { message_builder }.to raise_error 'Incoming messages are only allowed in Api inboxes'
+        expect { message_builder }.to raise_error 'message_type "incoming" is only allowed in API inboxes.'
       end
     end
 
@@ -461,7 +477,8 @@ describe Messages::MessageBuilder do
 
           message = described_class.new(user, recorded, params).perform
 
-          expect(message.attachments.map { |attachment| attachment.meta.to_h['is_video_note'] }).to eq([nil, true])
+          marks = message.attachments.to_h { |attachment| [attachment.file.filename.to_s, attachment.meta.to_h['is_video_note']] }
+          expect(marks).to eq('avatar.png' => nil, 'sample.mp4' => true)
         end
 
         it 'does not tag a private note even when it says it came in' do

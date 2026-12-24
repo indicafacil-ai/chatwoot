@@ -118,10 +118,19 @@ module Import::HistorySettlement
   def stamp_activity(conversation, rows)
     newest = rows.filter_map(&:created_at).max
     return if newest.blank?
+
+    advance_last_message_at(conversation, rows)
     return if opened.exclude?(conversation.id) && conversation.last_activity_at.present? &&
               conversation.last_activity_at >= newest
 
     conversation.update_columns(last_activity_at: newest) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  # The "last message" sort reads its own column, which only counts what the customer and the
+  # team said to each other. It moves forward only, so an archive never drags a live thread back.
+  def advance_last_message_at(conversation, rows)
+    newest = rows.select(&:public_chat_message?).filter_map(&:created_at).max
+    Conversation.advance_last_message_at(conversation.id, newest) if newest
   end
 
   # The clock the queue and the unattended reports read. Live traffic keeps it by hand: a

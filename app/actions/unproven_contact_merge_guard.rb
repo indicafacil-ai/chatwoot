@@ -10,9 +10,12 @@
 # Inside those requests a value that already belongs to another contact is therefore not used to
 # find or merge one. It stays on the visitor as an unverified claim in additional_attributes
 # (`claimed_email`, `claimed_phone_number`), which the contact panel shows so an agent can confirm
-# it or merge the contacts by hand. When the value belongs to another contact, it is also handed to
-# upstream's unverified matches, so the conversation gets upstream's private note pointing the agent
-# at that contact (Conversations::UnverifiedContactNoteService).
+# it or merge the contacts by hand. When the value belongs to another contact, the conversation
+# also gets a private note pointing the agent at that contact (Conversations::UnverifiedContactNoteService).
+#
+# Upstream had both halves of this for contacts with an identifier and dropped them in 4.21.0, which joins
+# an anonymous widget visitor to an identified contact by the typed email or phone alone. We keep the
+# visitor apart, so the list of matches and the note are ours now.
 #
 # A phone number nobody holds yet is SAVED on the contact, like an email nobody holds. This is our
 # choice, not upstream's (upstream holds back every typed phone): the website's pre-chat form asks the
@@ -42,7 +45,7 @@ module UnprovenContactMergeGuard
   WHATSAPP_IDENTIFIER_FORMAT = /@(lid|s\.whatsapp\.net|c\.us|g\.us)\z/
 
   class Context < ActiveSupport::CurrentAttributes
-    attribute :unproven
+    attribute :unproven, :unverified_matches
   end
 
   def self.unproven(&)
@@ -51,6 +54,12 @@ module UnprovenContactMergeGuard
 
   def self.unproven?
     Context.unproven == true
+  end
+
+  # The matches of the request's last identification, for the note its controller writes.
+  def self.note_matches(conversation)
+    matches = Context.unverified_matches
+    Conversations::UnverifiedContactNoteService.new(conversation: conversation, matches: matches).perform if matches.present?
   end
 
   def self.claimable_phone_number?(value)
@@ -66,10 +75,14 @@ module UnprovenContactMergeGuard
   end
 
   module IdentifyAction
+    # Details the request sent that belong to another contact, so they were not saved
+    attr_reader :unverified_matches
+
     # The widget's contact update takes additional_attributes as the visitor sends them. Two keys there
     # are the system's, not the visitor's: the claims this guard records (the panel shows them as typed
     # by the visitor) and `external`, the CRM lead ids the CRM sync reads to decide which lead to write.
     def perform
+      @unverified_matches = Context.unverified_matches = []
       submitted = params[:additional_attributes]
       if UnprovenContactMergeGuard.unproven? && submitted.present?
         @params = params.merge(additional_attributes: submitted.reject { |key, _| UnprovenContactMergeGuard.system_attribute?(key) })
@@ -181,6 +194,13 @@ module UnprovenContactMergeGuard
   end
 
   module WidgetConversations
+    # Added after the first message commits, so the greeting hook does not count the note as a reply
+    def create
+      super
+      UnprovenContactMergeGuard.note_matches(conversation)
+      conversation.reload
+    end
+
     def process_update_contact
       UnprovenContactMergeGuard.unproven { super }
     end
@@ -189,6 +209,7 @@ module UnprovenContactMergeGuard
   module WidgetMessages
     def update
       UnprovenContactMergeGuard.unproven { super }
+      UnprovenContactMergeGuard.note_matches(@message.conversation) unless performed?
     end
   end
 

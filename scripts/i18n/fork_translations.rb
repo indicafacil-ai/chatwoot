@@ -31,7 +31,7 @@ REFERENCE_LOCALE = 'en'
 
 # The Chatwoot release whose translations this fork currently carries.
 # The sync-fork flow bumps it together with the upstream merge.
-UPSTREAM_BASE = 'v4.20.1'
+UPSTREAM_BASE = 'v4.21.0'
 
 class ForkTranslations # rubocop:disable Metrics/ClassLength
   def initialize
@@ -217,9 +217,16 @@ class ForkTranslations # rubocop:disable Metrics/ClassLength
       @errors << "#{tree[:fork]} #{locale}: #{duplicated.size} chaves do fork tambem existem no upstream (#{duplicated.first(3).join(', ')})"
     end
 
-    # The mirror case: an override that upstream does not define replaces nothing, so it
-    # belongs in a regular fork file instead.
-    dangling = override_keys(tree, locale).keys - upstream.keys
+    check_overrides_replace_something(tree, locale, upstream)
+  end
+
+  # The mirror case: an override that upstream does not define replaces nothing, so it
+  # belongs in a regular fork file instead. A key upstream ships in the reference locale
+  # but has not translated yet does count as defined: the override replaces the English
+  # fallback the user would otherwise see.
+  def check_overrides_replace_something(tree, locale, upstream)
+    reference = keys_in(tree_paths(tree[:upstream], tree[:layout], REFERENCE_LOCALE))
+    dangling = override_keys(tree, locale).keys - upstream.keys - reference.keys
     return if dangling.empty?
 
     @errors << "#{tree[:fork]} #{locale}: #{dangling.size} overrides nao existem no upstream (#{dangling.first(3).join(', ')})"

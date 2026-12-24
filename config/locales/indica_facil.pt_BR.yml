@@ -108,6 +108,15 @@ pt_BR:
       internal_chat_mention: Você foi mencionado em %{name}
       internal_chat_new_message: Nova mensagem de %{name}
   conversations:
+    unverified_contact_match:
+      note: |-
+        Este visitante informou dados que são de um contato já cadastrado. Como não deu para confirmar que é a mesma pessoa, a conversa não foi ligada a esse contato e os dados não foram salvos.
+
+        %{matches}
+
+        Se você confirmar que é a mesma pessoa, junte os contatos pelo painel do contato.
+      email: '- E-mail: `%{value}`, igual ao de [`%{contact_name}`](%{contact_url})'
+      phone_number: '- Telefone: `%{value}`, igual ao de [`%{contact_name}`](%{contact_url})'
     activity:
       group_participants:
         add:

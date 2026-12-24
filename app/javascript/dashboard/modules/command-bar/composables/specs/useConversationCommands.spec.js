@@ -7,6 +7,7 @@ import { useConversationLabels } from 'dashboard/composables/useConversationLabe
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useAgentsList } from 'dashboard/composables/useAgentsList';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useAssignmentError } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { emitter } from 'shared/helpers/mitt';
 import { CMD_MARK_UNREAD } from 'dashboard/helper/commandbar/events';
@@ -18,7 +19,7 @@ import {
   mockTeamsList,
   mockActiveLabels,
   mockInactiveLabels,
-} from 'dashboard/composables/commands/spec/fixtures';
+} from './fixtures';
 
 vi.mock('dashboard/composables/store');
 vi.mock('vue-i18n');
@@ -30,7 +31,10 @@ vi.mock('dashboard/composables/usePolicy');
 vi.mock('dashboard/composables/useUISettings');
 vi.mock('shared/helpers/mitt');
 vi.mock('shared/helpers/clipboard');
-vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+vi.mock('dashboard/composables', () => ({
+  useAlert: vi.fn(),
+  useAssignmentError: vi.fn(),
+}));
 
 describe('useConversationCommands', () => {
   let store;
@@ -45,6 +49,7 @@ describe('useConversationCommands', () => {
         getCurrentAccountId: 1,
         'teams/getTeams': mockTeamsList,
         'draftMessages/get': vi.fn(),
+        'conversationPins/isPinned': vi.fn(() => false),
       },
     };
 
@@ -112,9 +117,42 @@ describe('useConversationCommands', () => {
     agentOption.run();
     expect(store.dispatch).toHaveBeenCalledWith('assignAgent', {
       conversationId: mockCurrentChat.id,
-      agentId: mockAssignableAgents[0].id,
+      assignee: mockAssignableAgents[0],
     });
   });
+
+  it('should show why an assignment was refused', async () => {
+    const error = new Error('conflict');
+    store.dispatch.mockRejectedValue(error);
+    const { conversationCommands } = useConversationCommands();
+
+    await conversationCommands.value
+      .find(action => action.parent === 'assign_an_agent')
+      .run();
+
+    expect(useAssignmentError).toHaveBeenCalledWith(
+      error,
+      'CONVERSATION.CHANGE_AGENT_FAILED'
+    );
+  });
+
+  it.each([
+    ['open', false, ['pin_conversation']],
+    ['open', true, ['unpin_conversation']],
+    ['resolved', false, []],
+  ])(
+    'should offer the right pin command for a %s conversation (pinned: %s)',
+    (status, pinned, expected) => {
+      store.getters.getSelectedChat = { ...mockCurrentChat, status };
+      store.getters['conversationPins/isPinned'] = vi.fn(() => pinned);
+      const { conversationCommands } = useConversationCommands();
+
+      const ids = conversationCommands.value
+        .map(({ id }) => id)
+        .filter(id => id.includes('pin_conversation'));
+      expect(ids).toEqual(expected);
+    }
+  );
 
   it('should mark every command with the conversation scope', () => {
     const { conversationCommands } = useConversationCommands();

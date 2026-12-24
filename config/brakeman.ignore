@@ -10,24 +10,6 @@
   ],
   "ignored_warnings": [
     {
-      "fingerprint": "08c4d5f8b16f49d05dda6660c154c237c866f652bccc845655483d901ecf1109",
-      "warning_type": "Mass Assignment",
-      "check_name": "MassAssignment",
-      "message": "Specify exact keys allowed for mass assignment instead of using `permit!` which allows any keys",
-      "file": "app/controllers/api/v1/integrations/webhooks_controller.rb",
-      "line": 46,
-      "code": "params.permit!",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Api::V1::Integrations::WebhooksController",
-        "method": "permitted_params"
-      },
-      "user_input": null,
-      "confidence": "Medium",
-      "note": "FALSO POSITIVO quanto ao permit!. O endpoint e o webhook do Slack e nao tem sessao: a cerca e a assinatura. O prepend_before_action verify_slack_signature! devolve head :unauthorized quando o HMAC nao casa - conferido lendo o arquivo INTEIRO em 11/10/2026, porque ler so um trecho faz as linhas de retorno falso do predicado valid_slack_signature? parecerem um portao que nao interrompe. ATENCAO: com SLACK_SIGNING_SECRET vazio o upstream PULA a verificacao de proposito, so registrando aviso no log - anotado na issue: O webhook do Slack aceita requisicao sem assinatura quando o segredo nao esta configurado."
-    },
-    {
       "fingerprint": "0a50e6b71fa05f9f5189685275dd21c654f5407ad175d455a54387a3b09b0dcd",
       "warning_type": "Dangerous Send",
       "check_name": "Send",
@@ -820,6 +802,24 @@
       "user_input": null,
       "confidence": "Medium",
       "note": "FALSO POSITIVO por contrato. additional_attributes e coluna jsonb de forma livre: aceitar chave arbitraria E o que a coluna existe para fazer. Nao ha atribuicao a coluna real do model."
+    },
+    {
+      "fingerprint": "d33bc7deeac98115ec19f81d08768a44f87b3727f0f1a9b8431aecdb7afcc227",
+      "warning_type": "HTTP Verb Confusion",
+      "check_name": "VerbConfusion",
+      "message": "Potential HTTP verb confusion. `HEAD` is routed like `GET` but `request.get?` will return `false`",
+      "file": "app/controllers/public/api/v1/portals/base_controller.rb",
+      "line": 117,
+      "code": "if request.get? then\n  request.fullpath\nelse\n  params[:return_to]\nend",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Public::Api::V1::Portals::BaseController",
+        "method": "render_portal_password"
+      },
+      "user_input": "request.get?",
+      "confidence": "Weak",
+      "note": "FALSO POSITIVO. O valor so preenche o campo oculto return_to da pagina de senha do portal, e a resposta a um HEAD nao leva corpo. Quando o formulario volta, o return_path do AccessController so aceita endereco que comeca com /hc/<slug do portal>/, entao um return_to vindo do parametro nao leva para fora. Codigo da base 4.21.0, conferido nos dois arquivos em 23/12/2026."
     }
   ],
   "brakeman_version": "8.0.5"

@@ -22,6 +22,7 @@ module AccountSettingsSchema
         'disable_agent_message_deletion': { 'type': %w[boolean null] },
         'whatsapp_native_disabled': { 'type': %w[boolean null] },
         'whatsapp_uazapi_disabled': { 'type': %w[boolean null] },
+        'copilot_classic_layout': { 'type': %w[boolean null] },
         'captain_auto_resolve_mode': { 'type': %w[string null], 'enum': ['evaluated', 'legacy', 'disabled', nil] },
         'brand_name': { 'type': %w[string null], 'maxLength': 255 },
         'brand_url': { 'type': %w[string null], 'maxLength': 2000 },
@@ -38,6 +39,14 @@ module AccountSettingsSchema
         'captain_features': {
           'type': %w[object null],
           'properties': CAPTAIN_FEATURE_PROPERTIES,
+          'additionalProperties': false
+        },
+        'copilot': {
+          'type': %w[object null],
+          'properties': {
+            'show_on_home': { 'type': %w[boolean null] },
+            'assistant_id': { 'type': %w[integer null] }
+          },
           'additionalProperties': false
         }
       },
